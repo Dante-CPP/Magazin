@@ -11,7 +11,7 @@
         .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
         .card { display: flex; flex-direction: column; background: #22251d; border: 1px solid #3a3f30; border-radius: 12px; overflow: hidden; }
         .picture { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: #2d3127; color: #8d927c; }
-        .picture img { width: 100%; height: 100%; object-fit: cover; }
+        .picture img { width: 100%; height: 100%; object-fit: contain; }
         h2 { margin: 16px; font-size: 17px; flex: 1; }
         .price { margin: 0 16px 20px; color: #d9b530; font-weight: 700; }
     </style>
@@ -22,8 +22,37 @@
         <div class="grid" id="grid"></div>
     </main>
     <script>
-        // Картинки кладите в папку images и пишите путь без первого слеша: "images/1.png"
-        const items = Array.from({ length: 8 }, () => ({ name: "Текст 1", price: "Цена 1", image: "" }));
+const items = [
+    ["Гимлет", 1000],
+    ["Летучая мышь", 1000],
+    ["Маяк", 1000],
+    ["Ночная звезда", 1100],
+    ["Мамины бусы", 1100],
+    ["Огненный шар", 1100],
+    ["Пламя", 1300],
+    ["Кровь", 1300],
+    ["Медальон", 1300],
+    ["Ломоть мяса", 1800],
+    ["Глаз", 1800],
+    ["Медуза", 2000],
+    ["Батарейка", 1800],
+    ["Пустышка", 7700],
+    ["Вспышка", 2800],
+    ["Кристалл", 4500],
+    ["Лунный свет", 3500],
+    ["Гравий", 2500],
+    ["Золотая рыбка", 6000],
+    ["Перстень", 2500],
+    ["Ячейка", 7000],
+    ["Череп скряги", 6000],
+    ["Снежинка", 8000],
+    ["Каменный цветок", 8000],
+    ["Пузырь", 6500],
+    ["Фантом", 6000],
+    ["Душа", 8000],
+    ["Колобок", 8500],
+    ["Челюсть", 7500]
+].map(([name, price], i) => ({ name, price: price + " RU", image: `images/${i + 1}.png` }));
 
         document.getElementById("grid").innerHTML = items.map(item => `
             <article class="card">
