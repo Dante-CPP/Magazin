@@ -1,66 +1,188 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Артефакты Зоны: прайс-лист</title>
-    <style>
-        body { margin: 0; background: #151712; color: #e8e6d9; font-family: "Segoe UI", sans-serif; }
-        main { max-width: 1240px; margin: 0 auto; padding: 32px 20px; }
-        h1 { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 3px solid #c9a227; }
-        .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
-        .card { display: flex; flex-direction: column; background: #22251d; border: 1px solid #3a3f30; border-radius: 12px; overflow: hidden; }
-        .picture { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; background: #2d3127; color: #8d927c; }
-        .picture img { width: 100%; height: 100%; object-fit: contain; }
-        h2 { margin: 16px; font-size: 17px; flex: 1; }
-        .price { margin: 0 16px 20px; color: #d9b530; font-weight: 700; }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Артефакты Зоны: прайс-лист</title>
+<style>
+    body { margin: 0; background: #151712; color: #e8e6d9; font-family: "Segoe UI", sans-serif; }
+    main { max-width: 1240px; margin: 0 auto; padding: 32px 20px 100px; }
+    h1 { margin: 0 0 24px; padding-bottom: 12px; border-bottom: 3px solid #c9a227; }
+    .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+    .card { display: flex; flex-direction: column; background: #22251d; border: 1px solid #3a3f30; border-radius: 12px; overflow: hidden; }
+    .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #2d3127; }
+    h2 { margin: 16px; font-size: 17px; flex: 1; }
+    .price { margin: 0 16px 12px; color: #d9b530; font-weight: 700; }
+    .add { display: flex; gap: 8px; margin: 0 16px 16px; }
+    button, select, input { font: inherit; border-radius: 8px; border: 1px solid #5d6348; background: #2d3127; color: #e8e6d9; padding: 8px 12px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled) { border-color: #c9a227; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .add button { flex: 1; }
+    #openCart { position: fixed; right: 20px; bottom: 20px; background: #c9a227; color: #151712; font-weight: 700; }
+    dialog { width: min(480px, 92vw); background: #1d2018; color: #e8e6d9; border: 1px solid #c9a227; border-radius: 12px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 6px 0; }
+    .mini { width: 48px; height: 48px; object-fit: contain; background: #2d3127; border-radius: 6px; }
+    .info { flex: 1; }
+    label { display: block; margin: 12px 0; }
+    label select, label input { display: block; width: 100%; box-sizing: border-box; margin-top: 4px; }
+    #status { white-space: pre-line; color: #9fd65c; }
+</style>
 </head>
 <body>
-    <main>
-        <h1>Артефакты</h1>
-        <div class="grid" id="grid"></div>
-    </main>
-    <script>
-const items = [
-    ["Гимлет", 1000],
-    ["Летучая мышь", 1000],
-    ["Маяк", 1000],
-    ["Ночная звезда", 1100],
-    ["Мамины бусы", 1100],
-    ["Огненный шар", 1100],
-    ["Пламя", 1300],
-    ["Кровь", 1300],
-    ["Медальон", 1300],
-    ["Ломоть мяса", 1800],
-    ["Глаз", 1800],
-    ["Медуза", 2000],
-    ["Батарейка", 1800],
-    ["Пустышка", 7700],
-    ["Вспышка", 2800],
-    ["Кристалл", 4500],
-    ["Лунный свет", 3500],
-    ["Гравий", 2500],
-    ["Золотая рыбка", 6000],
-    ["Перстень", 2500],
-    ["Ячейка", 7000],
-    ["Череп скряги", 6000],
-    ["Снежинка", 8000],
-    ["Каменный цветок", 8000],
-    ["Пузырь", 6500],
-    ["Фантом", 6000],
-    ["Душа", 8000],
-    ["Колобок", 8500],
-    ["Челюсть", 7500]
-].map(([name, price], i) => ({ name, price: price + " RU", image: `images/${i + 1}.png.png` }));
+<main>
+    <h1>Артефакты</h1>
+    <div class="grid" id="grid"></div>
+</main>
 
-        document.getElementById("grid").innerHTML = items.map(item => `
-            <article class="card">
-                <div class="picture">${item.image ? `<img src="${item.image}" alt="${item.name}">` : "Картинка 1"}</div>
-                <h2>${item.name}</h2>
-                <p class="price">${item.price}</p>
-            </article>`).join("");
-    </script>
+<button id="openCart">Корзина (0)</button>
+
+<dialog id="cart">
+    <h3>Продажа артефактов</h3>
+    <div id="list"></div>
+    <p class="price" id="total"></p>
+    <form id="order">
+        <label>Позывной <input id="nick" required></label>
+        <label>Группировка <input id="group" required placeholder="Например: Одиночка"></label>
+        <label>Место
+            <select id="place">
+                <option>Бар</option>
+                <option>Деревня Новичков</option>
+            </select>
+        </label>
+        <p class="price">Важно! Для подтверждения заказа пишите любому члену «Равновесия» в КПК, в приоритете «Историк».</p>
+        <label>Дата и время(по большой земле) <input id="time" type="datetime-local" required></label>
+        <button type="submit" id="submitBtn">Продать</button>
+        <button type="button" id="close">Закрыть</button>
+    </form>
+    <p id="status"></p>
+</dialog>
+
+<script>
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzd3x2-anQxGDTQ_TFIMzC3sgsLHPyXC84KgSpNiUC2MBfoZpVdWXJjGkP9N42L3d_kdw/exec";
+
+const items = [
+    ["Гимлет", 1000], ["Летучая мышь", 1000], ["Маяк", 1000], ["Ночная звезда", 1100],
+    ["Мамины бусы", 1100], ["Огненный шар", 1100], ["Пламя", 1300], ["Кровь", 1300],
+    ["Медальон", 1300], ["Ломоть мяса", 1800], ["Глаз", 1800], ["Медуза", 2000],
+    ["Батарейка", 1800], ["Пустышка", 7700], ["Вспышка", 2800], ["Кристалл", 4500],
+    ["Лунный свет", 3500], ["Гравий", 2500], ["Золотая рыбка", 6000], ["Перстень", 2500],
+    ["Ячейка", 7000], ["Череп скряги", 6000], ["Снежинка", 8000], ["Каменный цветок", 8000],
+    ["Пузырь", 6500], ["Фантом", 6000], ["Душа", 8000], ["Колобок", 8500], ["Челюсть", 7500]
+];
+const cart = {};
+const $ = id => document.getElementById(id);
+const imgSrc = i => `images/${i + 1}.png.png`;
+
+$("grid").innerHTML = items.map(([name, price], i) => `
+    <article class="card">
+        <img src="${imgSrc(i)}" alt="${name}">
+        <h2>${name}</h2>
+        <p class="price">${price} RU</p>
+        <div class="add">${[1, 5, 10].map(n => `<button type="button" data-id="${i}" data-n="${n}">+${n}</button>`).join("")}</div>
+    </article>`).join("");
+
+const total = () => Object.entries(cart).reduce((sum, [i, n]) => {
+    const item = items[Number(i)];
+    return item ? sum + item[1] * n : sum;
+}, 0);
+
+function render() {
+    const count = Object.values(cart).reduce((a, b) => a + b, 0);
+    $("openCart").textContent = `Корзина (${count})`;
+    const entries = Object.entries(cart).filter(([i, n]) => items[Number(i)] && n > 0);
+    $("list").innerHTML = entries.length ? entries.map(([i, n]) => {
+        const idx = Number(i);
+        const [name, price] = items[idx];
+        return `
+            <div class="row">
+                <img class="mini" src="${imgSrc(idx)}" alt="">
+                <span class="info">${name}<br>${n} шт. = ${price * n} RU</span>
+                <span>
+                    <button type="button" data-id="${idx}" data-n="-1">−1</button>
+                    ${[1, 5, 10].map(x => `<button type="button" data-id="${idx}" data-n="${x}">+${x}</button>`).join("")}
+                    <button type="button" data-remove="${idx}">✕</button>
+                </span>
+            </div>`;
+    }).join("") : "Корзина пуста";
+    $("total").textContent = `Итого: ${total()} RU`;
+}
+
+document.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    const { id, n, remove } = btn.dataset;
+    if (n !== undefined && id !== undefined) {
+        const idx = Number(id);
+        if (!items[idx]) return;
+        cart[idx] = (cart[idx] || 0) + Number(n);
+        if (cart[idx] <= 0) delete cart[idx];
+    } else if (remove !== undefined) {
+        delete cart[Number(remove)];
+    } else {
+        return;
+    }
+    $("status").textContent = "";
+    render();
+});
+
+$("openCart").onclick = () => $("cart").showModal();
+$("close").onclick = () => $("cart").close();
+
+$("order").onsubmit = async e => {
+    e.preventDefault();
+    if (!total()) {
+        $("status").textContent = "Сначала добавь артефакты.";
+        return;
+    }
+
+    const nick = $("nick").value.trim();
+    const group = $("group").value.trim();
+    if (!nick || !group) {
+        $("status").textContent = "Заполни позывной и группировку.";
+        return;
+    }
+
+    const payload = {
+        nick,
+        group,
+        place: $("place").value,
+        time: $("time").value.replace("T", " "),
+        items: Object.entries(cart)
+            .filter(([i, n]) => items[Number(i)] && n > 0)
+            .map(([i, n]) => ({ name: items[Number(i)][0], count: n, sum: items[Number(i)][1] * n })),
+        total: total()
+    };
+
+    if (!SCRIPT_URL) {
+        $("status").textContent = "Отправка ещё не подключена. Заказ:\n" +
+            `${payload.nick} (${payload.group}), ${payload.place}, ${payload.time}\n` +
+            payload.items.map(x => `${x.name} × ${x.count}`).join("\n") + `\nИтого: ${payload.total} RU`;
+        return;
+    }
+
+    const btn = $("submitBtn");
+    btn.disabled = true;
+    $("status").textContent = "Отправка...";
+
+    try {
+        await fetch(SCRIPT_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify(payload)
+        });
+        Object.keys(cart).forEach(k => delete cart[k]);
+        render();
+        $("order").reset();
+        $("status").textContent = "Заказ отправлен.\nВажно: для подтверждения заказа пишите любому члену «Равновесия» в КПК, в приоритете «Историк».";
+    } catch {
+        $("status").textContent = "Не удалось отправить, проверь интернет.";
+    } finally {
+        btn.disabled = false;
+    }
+};
+
+render();
+</script>
 </body>
 </html>
-
