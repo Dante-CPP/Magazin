@@ -107,7 +107,7 @@ function renderSection(containerId, category) {
         .filter(({ item }) => item[2] === category)
         .map(({ item: [name, price, tag], i }) => `
             <article class="card">
-                <img src="${imgSrc(i)}" alt="${name}">
+                <img src="${imgSrc(i)}" alt="${name}" loading="lazy" decoding="async">
                 <div class="tag">${tag}</div>
                 <h3 class="title">${name}</h3>
                 <p class="price">${price} RU</p>
@@ -131,7 +131,7 @@ function renderCartGroup(title, entries) {
         const [name, price] = items[idx];
         return `
             <div class="row">
-                <img class="mini" src="${imgSrc(idx)}" alt="">
+                <img class="mini" src="${imgSrc(idx)}" alt="" loading="lazy" decoding="async">
                 <span class="info">${name}<br>${n} шт. = ${price * n} RU</span>
                 <span>
                     <button type="button" data-id="${idx}" data-n="-1">−1</button>
@@ -214,7 +214,12 @@ $("order").onsubmit = async e => {
         time: $("time").value.replace("T", " "),
         items: Object.entries(cart)
             .filter(([i, n]) => items[Number(i)] && n > 0)
-            .map(([i, n]) => ({ name: items[Number(i)][0], count: n, sum: items[Number(i)][1] * n })),
+            .map(([i, n]) => ({
+                name: items[Number(i)][0],
+                category: items[Number(i)][2],
+                count: n,
+                sum: items[Number(i)][1] * n
+            })),
         total: total()
     };
 
@@ -244,5 +249,3 @@ render();
 </script>
 </body>
 </html>
-
-
