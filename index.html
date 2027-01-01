@@ -38,20 +38,20 @@
 <main>
     <h1>ДеливериБасур</h1>
 
-    <h2 class="section">Артефакты</h2>
+    <h2 class="section">Продажа - Артефакты</h2>
     <div class="grid" id="grid-artifacts"></div>
 
-    <h2 class="section">Части мутантов</h2>
+    <h2 class="section">Продажа - Части мутантов</h2>
     <div class="grid" id="grid-mutants"></div>
 
-    <h2 class="section">Медицина</h2>
+    <h2 class="section">Покупка - Медицина</h2>
     <div class="grid" id="grid-medicine"></div>
 </main>
 
 <button id="openCart">Корзина (0)</button>
 
 <dialog id="cart">
-    <h3>Продажа артефактов, частей мутантов и медицины</h3>
+    <h3>Оформление: продажа и покупка</h3>
     <div id="list"></div>
     <p class="price" id="total"></p>
     <form id="order">
@@ -65,7 +65,7 @@
         </label>
         <p class="price">Важно! Для подтверждения заказа пишите любому члену «Равновесия» в КПК, в приоритете «Историк».</p>
         <label>Дата и время <input id="time" type="datetime-local" required></label>
-        <button type="submit" id="submitBtn">Продать</button>
+        <button type="submit" id="submitBtn">Оформить</button>
         <button type="button" id="close">Закрыть</button>
     </form>
     <p id="status"></p>
@@ -76,26 +76,26 @@ const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzd3x2-anQxGDTQ_TFIM
 const COOLDOWN_MS = 60 * 1000;
 
 const items = [
-    ["Гимлет", 1000, "Артефакты"], ["Летучая мышь", 1000, "Артефакты"], ["Маяк", 1000, "Артефакты"], ["Ночная звезда", 1100, "Артефакты"],
-    ["Мамины бусы", 1100, "Артефакты"], ["Огненный шар", 1100, "Артефакты"], ["Пламя", 1300, "Артефакты"], ["Кровь", 1300, "Артефакты"],
-    ["Медальон", 1300, "Артефакты"], ["Ломоть мяса", 1800, "Артефакты"], ["Глаз", 1800, "Артефакты"], ["Медуза", 2000, "Артефакты"],
-    ["Батарейка", 1800, "Артефакты"], ["Пустышка", 7700, "Артефакты"], ["Вспышка", 2800, "Артефакты"], ["Кристалл", 4500, "Артефакты"],
-    ["Лунный свет", 3500, "Артефакты"], ["Гравий", 2500, "Артефакты"], ["Золотая рыбка", 6000, "Артефакты"], ["Перстень", 2500, "Артефакты"],
-    ["Ячейка", 7000, "Артефакты"], ["Череп скряги", 6000, "Артефакты"], ["Снежинка", 8000, "Артефакты"], ["Каменный цветок", 8000, "Артефакты"],
-    ["Пузырь", 6500, "Артефакты"], ["Фантом", 6000, "Артефакты"], ["Душа", 8000, "Артефакты"], ["Колобок", 8500, "Артефакты"], ["Челюсть", 7500, "Артефакты"],
-    ["Кошачья голова", 200, "Части мутантов"], ["Нога кабана", 200, "Части мутантов"], ["Голова тушкана", 200, "Части мутантов"], ["Хвост пса", 200, "Части мутантов"],
-    ["Глаз плоти", 300, "Части мутантов"], ["Лапа псевдособаки", 1200, "Части мутантов"], ["Коготь химеры", 6000, "Части мутантов"], ["Коготь трупожора", 500, "Части мутантов"],
-    ["Коготь короля леса", 18000, "Части мутантов"], ["Нога зомби", 300, "Части мутантов"], ["Рука зомби", 300, "Части мутантов"], ["Рука излома", 400, "Части мутантов"],
-    ["Нога снорка", 400, "Части мутантов"], ["Щупальца кровососа", 1800, "Части мутантов"], ["Рука бюрера", 2200, "Части мутантов"], ["Глаз полтергейст", 3000, "Части мутантов"],
-    ["Мозг контролёра", 9000, "Части мутантов"], ["Глаз теневика", 6000, "Части мутантов"], ["Ухо мозгодава", 9000, "Части мутантов"], ["Кислотный нарост", 9000, "Части мутантов"],
-    ["Ухо шныря", 8000, "Части мутантов"],
-    ["Синяя аптечка", 5000, "Медицина"], ["Желтая аптечка", 8000, "Медицина"], ["Зеленая аптечка", 10000, "Медицина"],
-    ["Адреналин", 2500, "Медицина"], ["Морфин", 2500, "Медицина"], ["Дефибриллятор", 25000, "Медицина"],
-    ["Батарея для дефибриллятора", 25000, "Медицина"], ["Rad Z", 13000, "Медицина"], ["Ферроцин А", 3500, "Медицина"]
+    ["Гимлет", 1000, "Артефакты", "sell"], ["Летучая мышь", 1000, "Артефакты", "sell"], ["Маяк", 1000, "Артефакты", "sell"], ["Ночная звезда", 1100, "Артефакты", "sell"],
+    ["Мамины бусы", 1100, "Артефакты", "sell"], ["Огненный шар", 1100, "Артефакты", "sell"], ["Пламя", 1300, "Артефакты", "sell"], ["Кровь", 1300, "Артефакты", "sell"],
+    ["Медальон", 1300, "Артефакты", "sell"], ["Ломоть мяса", 1800, "Артефакты", "sell"], ["Глаз", 1800, "Артефакты", "sell"], ["Медуза", 2000, "Артефакты", "sell"],
+    ["Батарейка", 1800, "Артефакты", "sell"], ["Пустышка", 7700, "Артефакты", "sell"], ["Вспышка", 2800, "Артефакты", "sell"], ["Кристалл", 4500, "Артефакты", "sell"],
+    ["Лунный свет", 3500, "Артефакты", "sell"], ["Гравий", 2500, "Артефакты", "sell"], ["Золотая рыбка", 6000, "Артефакты", "sell"], ["Перстень", 2500, "Артефакты", "sell"],
+    ["Ячейка", 7000, "Артефакты", "sell"], ["Череп скряги", 6000, "Артефакты", "sell"], ["Снежинка", 8000, "Артефакты", "sell"], ["Каменный цветок", 8000, "Артефакты", "sell"],
+    ["Пузырь", 6500, "Артефакты", "sell"], ["Фантом", 6000, "Артефакты", "sell"], ["Душа", 8000, "Артефакты", "sell"], ["Колобок", 8500, "Артефакты", "sell"], ["Челюсть", 7500, "Артефакты", "sell"],
+    ["Кошачья голова", 200, "Части мутантов", "sell"], ["Нога кабана", 200, "Части мутантов", "sell"], ["Голова тушкана", 200, "Части мутантов", "sell"], ["Хвост пса", 200, "Части мутантов", "sell"],
+    ["Глаз плоти", 300, "Части мутантов", "sell"], ["Лапа псевдособаки", 1200, "Части мутантов", "sell"], ["Коготь химеры", 6000, "Части мутантов", "sell"], ["Коготь трупожора", 500, "Части мутантов", "sell"],
+    ["Коготь короля леса", 18000, "Части мутантов", "sell"], ["Нога зомби", 300, "Части мутантов", "sell"], ["Рука зомби", 300, "Части мутантов", "sell"], ["Рука излома", 400, "Части мутантов", "sell"],
+    ["Нога снорка", 400, "Части мутантов", "sell"], ["Щупальца кровососа", 1800, "Части мутантов", "sell"], ["Рука бюрера", 2200, "Части мутантов", "sell"], ["Глаз полтергейст", 3000, "Части мутантов", "sell"],
+    ["Мозг контролёра", 9000, "Части мутантов", "sell"], ["Глаз теневика", 6000, "Части мутантов", "sell"], ["Ухо мозгодава", 9000, "Части мутантов", "sell"], ["Кислотный нарост", 9000, "Части мутантов", "sell"],
+    ["Ухо шныря", 8000, "Части мутантов", "sell"],
+    ["Синяя аптечка", 5000, "Медицина", "buy"], ["Желтая аптечка", 8000, "Медицина", "buy"], ["Зеленая аптечка", 10000, "Медицина", "buy"],
+    ["Адреналин", 2500, "Медицина", "buy"], ["Морфин", 2500, "Медицина", "buy"], ["Дефибриллятор", 25000, "Медицина", "buy"],
+    ["Батарея для дефибриллятора", 25000, "Медицина", "buy"], ["Rad Z", 13000, "Медицина", "buy"], ["Ферроцин А", 3500, "Медицина", "buy"]
 ];
 const cart = {};
 const $ = id => document.getElementById(id);
-const imgSrc = i => (i >= 50 && i <= 59) ? `images/${i + 1}.jpg.jpg` : `images/${i + 1}.png.png`;
+const imgSrc = i => i >= 50 ? `images/${i + 1}.jpg.jpg` : `images/${i + 1}.png.png`;
 
 function getDeviceId() {
     const key = "zone_device_id";
@@ -111,10 +111,10 @@ function renderSection(containerId, category) {
     $(containerId).innerHTML = items
         .map((item, i) => ({ item, i }))
         .filter(({ item }) => item[2] === category)
-        .map(({ item: [name, price, tag], i }) => `
+        .map(({ item: [name, price, tag, mode], i }) => `
             <article class="card">
                 <img src="${imgSrc(i)}" alt="${name}" loading="lazy" decoding="async">
-                <div class="tag">${tag}</div>
+                <div class="tag">${tag} · ${mode === "buy" ? "Покупка" : "Продажа"}</div>
                 <h3 class="title">${name}</h3>
                 <p class="price">${price} RU</p>
                 <div class="add">${[1, 5, 10].map(n => `<button type="button" data-id="${i}" data-n="${n}">+${n}</button>`).join("")}</div>
@@ -126,10 +126,18 @@ renderSection("grid-artifacts", "Артефакты");
 renderSection("grid-mutants", "Части мутантов");
 renderSection("grid-medicine", "Медицина");
 
-const total = () => Object.entries(cart).reduce((sum, [i, n]) => {
-    const item = items[Number(i)];
-    return item ? sum + item[1] * n : sum;
-}, 0);
+function calcTotals() {
+    let sellTotal = 0;
+    let buyTotal = 0;
+    for (const [i, n] of Object.entries(cart)) {
+        const item = items[Number(i)];
+        if (!item || n <= 0) continue;
+        const sum = item[1] * n;
+        if (item[3] === "buy") buyTotal += sum;
+        else sellTotal += sum;
+    }
+    return { sellTotal, buyTotal, netTotal: sellTotal - buyTotal };
+}
 
 function renderCartGroup(title, entries) {
     if (!entries.length) return "";
@@ -167,9 +175,13 @@ function render() {
     const medicine = entries.filter(([idx]) => items[idx][2] === "Медицина");
 
     $("list").innerHTML = entries.length
-        ? renderCartGroup("Артефакты", artifacts) + renderCartGroup("Части мутантов", mutants) + renderCartGroup("Медицина", medicine)
+        ? renderCartGroup("Продажа — Артефакты", artifacts)
+            + renderCartGroup("Продажа — Части мутантов", mutants)
+            + renderCartGroup("Покупка — Медицина", medicine)
         : "Корзина пуста";
-    $("total").textContent = `Итого: ${total()} RU`;
+
+    const { sellTotal, buyTotal, netTotal } = calcTotals();
+    $("total").textContent = `Продажа: ${sellTotal} RU | Покупка: ${buyTotal} RU | Баланс: ${netTotal >= 0 ? "+" : ""}${netTotal} RU`;
 }
 
 document.addEventListener("click", e => {
@@ -195,7 +207,8 @@ $("close").onclick = () => $("cart").close();
 
 $("order").onsubmit = async e => {
     e.preventDefault();
-    if (!total()) {
+    const entries = Object.entries(cart).filter(([i, n]) => items[Number(i)] && n > 0);
+    if (!entries.length) {
         $("status").textContent = "Сначала добавь позиции.";
         return;
     }
@@ -214,21 +227,24 @@ $("order").onsubmit = async e => {
         return;
     }
 
+    const { sellTotal, buyTotal, netTotal } = calcTotals();
     const payload = {
         deviceId: getDeviceId(),
         nick,
         group,
         place: $("place").value,
         time: $("time").value.replace("T", " "),
-        items: Object.entries(cart)
-            .filter(([i, n]) => items[Number(i)] && n > 0)
-            .map(([i, n]) => ({
-                name: items[Number(i)][0],
-                category: items[Number(i)][2],
-                count: n,
-                sum: items[Number(i)][1] * n
-            })),
-        total: total()
+        items: entries.map(([i, n]) => ({
+            name: items[Number(i)][0],
+            category: items[Number(i)][2],
+            mode: items[Number(i)][3],
+            count: n,
+            sum: items[Number(i)][1] * n
+        })),
+        sellTotal,
+        buyTotal,
+        netTotal,
+        total: netTotal
     };
 
     const btn = $("submitBtn");
@@ -245,7 +261,7 @@ $("order").onsubmit = async e => {
         Object.keys(cart).forEach(k => delete cart[k]);
         render();
         $("order").reset();
-        $("status").textContent = "Заказ отправлен.\nВажно: для подтверждения заказа пишите любому члену «Равновесия» в КПК, в приоритете «Историк».";
+        $("status").textContent = "Заявка отправлена.\nВажно: для подтверждения пишите любому члену «Равновесия» в КПК, в приоритете «Историк».";
     } catch {
         $("status").textContent = "Не удалось отправить, проверь интернет.";
     } finally {
