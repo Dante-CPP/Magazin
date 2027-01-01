@@ -43,12 +43,15 @@
 
     <h2 class="section">Части мутантов</h2>
     <div class="grid" id="grid-mutants"></div>
+
+    <h2 class="section">Медицина</h2>
+    <div class="grid" id="grid-medicine"></div>
 </main>
 
 <button id="openCart">Корзина (0)</button>
 
 <dialog id="cart">
-    <h3>Продажа артефактов и частей мутантов</h3>
+    <h3>Продажа артефактов, частей мутантов и медицины</h3>
     <div id="list"></div>
     <p class="price" id="total"></p>
     <form id="order">
@@ -85,11 +88,14 @@ const items = [
     ["Коготь короля леса", 18000, "Части мутантов"], ["Нога зомби", 300, "Части мутантов"], ["Рука зомби", 300, "Части мутантов"], ["Рука излома", 400, "Части мутантов"],
     ["Нога снорка", 400, "Части мутантов"], ["Щупальца кровососа", 1800, "Части мутантов"], ["Рука бюрера", 2200, "Части мутантов"], ["Глаз полтергейст", 3000, "Части мутантов"],
     ["Мозг контролёра", 9000, "Части мутантов"], ["Глаз теневика", 6000, "Части мутантов"], ["Ухо мозгодава", 9000, "Части мутантов"], ["Кислотный нарост", 9000, "Части мутантов"],
-    ["Ухо шныря", 8000, "Части мутантов"]
+    ["Ухо шныря", 8000, "Части мутантов"],
+    ["Синяя аптечка", 5000, "Медицина"], ["Желтая аптечка", 8000, "Медицина"], ["Зеленая аптечка", 10000, "Медицина"],
+    ["Адреналин", 2500, "Медицина"], ["Морфин", 2500, "Медицина"], ["Дефибриллятор", 25000, "Медицина"],
+    ["Батарея для дефибриллятора", 25000, "Медицина"], ["Rad Z", 13000, "Медицина"], ["Ферроцин А", 3500, "Медицина"]
 ];
 const cart = {};
 const $ = id => document.getElementById(id);
-const imgSrc = i => `images/${i + 1}.png.png`;
+const imgSrc = i => (i >= 50 && i <= 59) ? `images/${i + 1}.jpg.jpg` : `images/${i + 1}.png.png`;
 
 function getDeviceId() {
     const key = "zone_device_id";
@@ -118,6 +124,7 @@ function renderSection(containerId, category) {
 
 renderSection("grid-artifacts", "Артефакты");
 renderSection("grid-mutants", "Части мутантов");
+renderSection("grid-medicine", "Медицина");
 
 const total = () => Object.entries(cart).reduce((sum, [i, n]) => {
     const item = items[Number(i)];
@@ -157,9 +164,10 @@ function render() {
 
     const artifacts = entries.filter(([idx]) => items[idx][2] === "Артефакты");
     const mutants = entries.filter(([idx]) => items[idx][2] === "Части мутантов");
+    const medicine = entries.filter(([idx]) => items[idx][2] === "Медицина");
 
     $("list").innerHTML = entries.length
-        ? renderCartGroup("Артефакты", artifacts) + renderCartGroup("Части мутантов", mutants)
+        ? renderCartGroup("Артефакты", artifacts) + renderCartGroup("Части мутантов", mutants) + renderCartGroup("Медицина", medicine)
         : "Корзина пуста";
     $("total").textContent = `Итого: ${total()} RU`;
 }
@@ -249,5 +257,3 @@ render();
 </script>
 </body>
 </html>
-
-
